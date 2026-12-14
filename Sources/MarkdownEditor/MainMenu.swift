@@ -123,6 +123,9 @@ enum MainMenu {
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: "View")
         menu.addItem(item("Toggle Sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "l", [.command, .shift]))
+        menu.addItem(.separator())
+        menu.addItem(item("Back", #selector(NavigationActions.goBack(_:)), "["))
+        menu.addItem(item("Forward", #selector(NavigationActions.goForward(_:)), "]"))
         return menu
     }
 

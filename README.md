@@ -88,7 +88,8 @@ forward. Files save automatically a second after you stop typing, when you switc
 and when the window closes or the app quits; ⌘S saves now. There is no "unsaved changes" prompt
 while saves succeed. If a save fails (read-only file, disk full), the text stays in the editor, the
 title bar says "Not saved", and switching away or quitting asks Keep Editing / Discard Changes.
-⌘⇧L toggles the sidebar.
+⌘⇧L toggles the sidebar. The Back and Forward buttons in the title bar (⌘[ and ⌘]) step through
+the last ten files the window showed, so a stray click in a long file list is one click to undo.
 
 **Updates.** Markdown Editor › Check for Updates… asks the download site whether a newer version
 exists and, if so, offers **Install and Relaunch**: the app saves your note, downloads the release,

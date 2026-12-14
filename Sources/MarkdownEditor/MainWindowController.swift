@@ -10,6 +10,16 @@ import UniformTypeIdentifiers
     func toggleDefaultFolder(_ sender: Any?)
 }
 
+/// View › Back and Forward (and the two title-bar buttons): the window's own file history.
+@MainActor @objc protocol NavigationActions {
+    func goBack(_ sender: Any?)
+    func goForward(_ sender: Any?)
+}
+
+extension NSToolbarItem.Identifier {
+    static let navigation = NSToolbarItem.Identifier("navigation")
+}
+
 /// File › New, Open… and Save, answered by the window they are chosen in (the app delegate keeps
 /// the same selectors as a fallback for when no window is key).
 @MainActor @objc protocol WindowFileActions {
@@ -20,7 +30,7 @@ import UniformTypeIdentifiers
 
 /// A main window: sidebar folder tree + editor, and every "open this" path.
 final class MainWindowController: NSWindowController, NSWindowDelegate, DocumentFileActions, WindowFileActions,
-                                  NSMenuItemValidation {
+                                  NavigationActions, NSMenuItemValidation, NSToolbarDelegate {
     static let lastFolderKey = "lastFolder"
     static let lastFileKey = "lastFile"
 
@@ -33,6 +43,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
     private(set) var viewedImage: URL?
     /// Its modification date when shown: an FSEvents batch reloads it only when this moved.
     private var viewedImageDate: Date?
+    /// The last ten files this window showed; Back and Forward step through it.
+    private(set) var history = NavigationHistory()
+    /// True while Back/Forward is opening its target, so that open is not recorded as a new visit.
+    private var isNavigating = false
+    /// The Back/Forward pair in the title bar (segment 0 = back, 1 = forward).
+    private(set) lazy var navigationControl = makeNavigationControl()
 
     /// The window's theme, handed to every view that draws with it.
     let theme: Theme
@@ -97,6 +113,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         window.setContentSize(theme.defaultWindowSize)
         window.center()
         if autosavesFrame { window.setFrameAutosaveName("MainWindow") }
+        installToolbar()
 
         editor.onOpen = { [weak self] url in self?.open(url) }
         sidebar.onSelectFile = { [weak self] url in
@@ -116,6 +133,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         session.onClosedExternally = { [weak self] url in self?.fileClosedExternally(url) }
         session.onMoved = { [weak self] url in
             UserDefaults.standard.set(url.path, forKey: Self.lastFileKey)
+            self?.history.replaceCurrent(with: url)
             self?.updateSubtitle()
         }
         session.onReadFailure = { [weak self] url, error in
@@ -177,13 +195,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
     @discardableResult
     private func openFile(_ url: URL, focusEditor: Bool = true) -> Bool {
         if handedToOtherWindow(url) { return false }
-        if ImageFile.isImage(url) { return showImage(url) }
+        if ImageFile.isImage(url) { return showImage(url, byKeys: !focusEditor) }
         guard session.open(url) else {
             sidebar.selectFile(session.currentURL ?? viewedImage)   // put the selection back on what is shown
             return false
         }
         viewedImage = nil
         viewedImageDate = nil
+        recordVisit(url, byKeys: !focusEditor)
         updateSubtitle()
         UserDefaults.standard.set(url.standardizedFileURL.path, forKey: Self.lastFileKey)
         if focusEditor { editor.focus() }   // false only for plain-key navigation in the sidebar (decision 39)
@@ -205,7 +224,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
     /// Shows an image read-only. Leaving the open note follows the same rule as switching notes:
     /// it is saved, or the user explicitly discards, or nothing changes.
     @discardableResult
-    private func showImage(_ url: URL) -> Bool {
+    private func showImage(_ url: URL, byKeys: Bool = false) -> Bool {
         let url = url.standardizedFileURL
         if url.path == viewedImage?.path, editor.isShowingImage { return true }
         guard session.close() else {
@@ -214,6 +233,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         }
         viewedImage = url
         viewedImageDate = FileStore.modificationDate(url)
+        recordVisit(url, byKeys: byKeys)
         editor.showImage(url)
         updateSubtitle()
         UserDefaults.standard.set(url.path, forKey: Self.lastFileKey)
@@ -357,6 +377,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         switch menuItem.action {
         case #selector(saveDocumentAs(_:)): return session.currentURL != nil
         case #selector(moveDocument(_:)): return session.currentURL != nil || viewedImage != nil
+        case #selector(goBack(_:)): return canGoBack
+        case #selector(goForward(_:)): return canGoForward
         case #selector(toggleDefaultFolder(_:)):
             menuItem.state = DefaultFolder.isDefault(folder) ? .on : .off
             return folder != nil
@@ -390,6 +412,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         if let root = folder, Self.isInside(dir, root) {
             sidebar.refresh(directory: dir)
             sidebar.reveal(file)
+            recordVisit(file)
             updateSubtitle()
             UserDefaults.standard.set(file.path, forKey: Self.lastFileKey)
         } else {
@@ -437,6 +460,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         if viewedImage != nil {
             viewedImage = target
             viewedImageDate = FileStore.modificationDate(target)
+            history.replaceCurrent(with: target)
             editor.showImage(target)   // the viewer re-decodes from its own URL on zoom/resize
             UserDefaults.standard.set(target.path, forKey: Self.lastFileKey)
             updateSubtitle()
@@ -479,6 +503,104 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         return panel.runModal() == .OK ? panel.url : nil
     }
 
+    // MARK: Back / Forward
+
+    /// The file on screen, if any.
+    private var shownFile: URL? { session.currentURL ?? viewedImage }
+
+    /// False after the shown file was closed (folder switch, deleted): the history's cursor still
+    /// rests on it, and Back returns to it rather than to the entry before.
+    private var isOnHistoryCursor: Bool {
+        guard let shown = shownFile, let current = history.current else { return false }
+        return shown.standardizedFileURL == current
+    }
+
+    var canGoBack: Bool { isOnHistoryCursor ? history.canGoBack : history.current != nil }
+    var canGoForward: Bool { history.canGoForward }
+
+    private func recordVisit(_ url: URL, byKeys: Bool = false) {
+        guard !isNavigating else { return }
+        history.visit(url, transient: byKeys)
+        updateNavigationControl()
+    }
+
+    @objc func goBack(_ sender: Any?) { navigate(-1) }
+    @objc func goForward(_ sender: Any?) { navigate(1) }
+
+    /// Opens the previous (`-1`) or next (`+1`) file in the history, through the same path as any
+    /// other open: it may switch folders, and it stays put when unsaved edits are kept. Files that
+    /// no longer exist are dropped and the step carries on to the next one.
+    @discardableResult
+    func navigate(_ delta: Int) -> Bool {
+        defer { updateNavigationControl() }
+        while true {
+            let returning = delta < 0 && !isOnHistoryCursor   // back to the cursor's own file
+            guard let target = returning ? history.current : (delta < 0 ? history.backTarget : history.forwardTarget)
+            else { return false }
+            guard FileManager.default.fileExists(atPath: target.path) else {
+                if returning { history.removeCurrent() } else { history.remove(target) }
+                continue
+            }
+            isNavigating = true
+            open(target)
+            isNavigating = false
+            guard shownFile?.standardizedFileURL == target else { return false }   // kept edits, or open elsewhere
+            if !returning { history.step(delta) }
+            return true
+        }
+    }
+
+    private func makeNavigationControl() -> NSSegmentedControl {
+        let images = [("chevron.left", "Back"), ("chevron.right", "Forward")].map { name, label in
+            NSImage(systemSymbolName: name, accessibilityDescription: label) ?? NSImage()
+        }
+        let control = NSSegmentedControl(images: images, trackingMode: .momentary,
+                                         target: self, action: #selector(navigationClicked(_:)))
+        control.segmentStyle = .separated
+        control.setToolTip("Back (⌘[)", forSegment: 0)
+        control.setToolTip("Forward (⌘])", forSegment: 1)
+        control.setEnabled(false, forSegment: 0)
+        control.setEnabled(false, forSegment: 1)
+        return control
+    }
+
+    @objc private func navigationClicked(_ sender: NSSegmentedControl) {
+        navigate(sender.selectedSegment == 0 ? -1 : 1)
+    }
+
+    private func updateNavigationControl() {
+        navigationControl.setEnabled(canGoBack, forSegment: 0)
+        navigationControl.setEnabled(canGoForward, forSegment: 1)
+    }
+
+    /// The window's only toolbar content is the Back/Forward pair, at the leading edge.
+    private func installToolbar() {
+        let toolbar = NSToolbar(identifier: "MainToolbar")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconOnly
+        toolbar.allowsUserCustomization = false
+        window?.toolbar = toolbar
+        window?.toolbarStyle = .unifiedCompact
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        [.navigation, .sidebarTrackingSeparator]
+    }
+
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarDefaultItemIdentifiers(toolbar)
+    }
+
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        guard itemIdentifier == .navigation else { return nil }
+        let item = NSToolbarItem(itemIdentifier: .navigation)
+        item.label = "Back/Forward"
+        item.view = navigationControl
+        item.isNavigational = true
+        return item
+    }
+
     /// Reopens the folder from the previous run as the root, and selects the last file in it
     /// only if that file still exists inside that folder.
     func restoreLastSession() {
@@ -517,6 +639,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
     // MARK: Save problems
 
     private func updateSubtitle() {
+        updateNavigationControl()   // every change of what is on screen passes through here
         if let image = viewedImage {
             window?.subtitle = editor.imageViewer.info.map { ImageFile.subtitle(name: image.lastPathComponent, info: $0) }
                 ?? image.lastPathComponent
@@ -585,6 +708,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
             "folder": folder?.path ?? "",
             "file": session.currentURL?.path ?? "",
             "selectedRow": sidebar.selectedFile?.lastPathComponent ?? "",
+            "history": history.entries.map(\.lastPathComponent),
+            "historyIndex": history.index,
+            "canGoBack": canGoBack,
+            "canGoForward": canGoForward,
             "rows": sidebar.visibleRowNames,
             "dirty": session.isDirty,
             "saveError": session.lastSaveError?.localizedDescription ?? "",

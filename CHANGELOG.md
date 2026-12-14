@@ -8,6 +8,15 @@ uses the section verbatim as the GitHub Release notes, and the release-note post
 Heading format: `## X.Y.Z — YYYY-MM-DD` (the version must match `scripts/check-version.sh`).
 `## Unreleased` collects changes until the next release, when it is renamed to `## X.Y.Z — YYYY-MM-DD`.
 
+## Unreleased
+
+Back and Forward buttons: step through the last ten files a window showed.
+
+- Two buttons in the title bar, and View › Back (⌘[) and Forward (⌘]), return to the note you were
+  on before a stray click took you elsewhere. Each window keeps its own history of ten files
+  (notes and images), across folder switches; it is not kept between launches.
+- Arrowing through the file list counts as one step, and files deleted since are skipped.
+
 ## 0.8.0 — 2026-11-24
 
 Several windows at once, and a default notes folder that new windows and plain launches open.

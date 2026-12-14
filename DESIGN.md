@@ -120,7 +120,7 @@ Silicon) for people who want Typora's shape without the price or a vault: one pa
 rendered in place as you type, and any folder you drop on it opened as a sidebar file tree. The
 one thing the UI must make easy is reading and writing a single plain `.md` file without ever
 switching modes. Images in the folder can be viewed, never edited. The mood is calm and sparse: a reading surface with a file list beside it, no
-toolbar, no status bar, nothing that competes with the text.
+status bar, a title bar that holds only Back and Forward, nothing that competes with the text.
 
 The platform provides almost everything: SF Pro and SF Mono, the semantic colour set and its
 light/dark resolution, Increase Contrast, the user's accent colour, the vibrant sidebar material,
@@ -143,7 +143,8 @@ exactly; change both in the same commit.
 - The source-list sidebar (`NSOutlineView` `.sourceList` style, SF Symbols `folder` /
   `doc.text` / `photo`, 180–420pt wide, collapsible with ⌘⇧L).
 - Full-size-content window, title = folder name with its proxy icon, subtitle = file name (and
-  "Not saved: …" when a save fails). No toolbar.
+  "Not saved: …" when a save fails). The toolbar holds one thing: the Back/Forward pair (added
+  2026-12-14, on request: a stray click in a long file list had no way back).
 - Block chrome drawn by `EditorLayoutManager`: code-block fill at radius 5, a 3pt quote bar, a
   1pt horizontal rule, table rules derived from `separatorColor`.
 - The drop-target highlight: a 3pt `controlAccentColor` rounded stroke inset 3pt.
@@ -256,8 +257,9 @@ document.
 
 Two panes in an `NSSplitViewController`: the sidebar (180–420pt, collapsible, ⌘⇧L) and the editor
 (min 320pt), which shows the selected image instead when an image row is selected. The window opens at 1100×750, full-size content view, and restores its frame and
-split position. There is no toolbar and no status bar; the title bar carries the folder name with
-its proxy icon and the file name as subtitle.
+split position. There is no status bar; the title bar (a compact unified toolbar) carries Back and
+Forward at the editor's leading edge, then the folder name with its proxy icon and the file name as
+subtitle.
 
 The editor is a single column of text, `readable-width` 760pt, centred when the pane is wider
 than that, with a minimum 28pt inset on each side and 24pt at the top. The column width drives
@@ -451,8 +453,16 @@ of an open note is left to the text view.
 
 **Window** — title = folder name (proxy icon drag-able), subtitle = file name (for an image,
 `name — W × H` in pixels), or
-"File.md — Not saved: reason" while a save is failing. No toolbar. Close with unsaved
+"File.md — Not saved: reason" while a save is failing. Close with unsaved
 *unsaveable* edits: the Keep Editing / Discard Changes sheet; saves that succeed never prompt.
+**Back / Forward** — the toolbar's only item: a system `NSSegmentedControl` (`.separated`,
+momentary) with SF Symbols `chevron.left` / `chevron.right`, at the editor pane's leading edge
+before the title; also View › Back (⌘[) and Forward (⌘]). Each window remembers the last 10 files
+it showed (notes and images, across folder switches; not kept between launches). Back saves the
+note it leaves, as any switch does. A segment is disabled when there is nowhere to go. A run of
+arrow-key steps through the sidebar counts as one entry; files that no longer exist are skipped.
+No custom drawing: size, glass, pressed and disabled states are the system's.
+
 Several windows: each its own folder; a note is open in one window at a time — opening it in
 another brings the window that has it forward. New windows cascade from the front window.
 
@@ -504,7 +514,7 @@ About. No custom menu styling.
   the user's.
 - Don't override Apple's greys with darker literals to "fix" the `secondaryLabelColor` light-mode
   contrast; the fix is Increase Contrast or a different semantic colour.
-- Don't add a toolbar, status bar, word count, theme picker or preview toggle. The README's scope
+- Don't add toolbar items beyond Back/Forward, or a status bar, word count, theme picker or preview toggle. The README's scope
   line ("anything beyond that is out of scope until it's actually missed") is a design rule.
 - Don't hide bullet or ordered markers (task boxes are the one drawn marker), add icons to headings, colour headings, or draw shadows in the
   document. The document is monochrome text with quiet fills and hairlines.
