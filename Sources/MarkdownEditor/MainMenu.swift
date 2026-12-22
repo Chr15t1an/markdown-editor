@@ -100,7 +100,7 @@ enum MainMenu {
         return menu
     }
 
-    private static func formatMenu() -> NSMenu {
+    static func formatMenu() -> NSMenu {
         let menu = NSMenu(title: "Format")
         menu.addItem(item("Bold", #selector(MarkdownFormatActions.toggleBold(_:)), "b"))
         menu.addItem(item("Italic", #selector(MarkdownFormatActions.toggleItalic(_:)), "i"))
@@ -114,18 +114,28 @@ enum MainMenu {
             heading.tag = level
             menu.addItem(heading)
         }
-        let paragraph = item("Paragraph", #selector(MarkdownFormatActions.setHeadingLevel(_:)), "0")
+        // ⌘0 is View › Actual Size, the Mac convention (decision 2026-12-22).
+        let paragraph = item("Paragraph", #selector(MarkdownFormatActions.setHeadingLevel(_:)), "0", [.command, .option])
         paragraph.tag = 0
         menu.addItem(paragraph)
         return menu
     }
 
-    private static func viewMenu() -> NSMenu {
+    static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: "View")
         menu.addItem(item("Toggle Sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "l", [.command, .shift]))
         menu.addItem(.separator())
         menu.addItem(item("Back", #selector(NavigationActions.goBack(_:)), "["))
         menu.addItem(item("Forward", #selector(NavigationActions.goForward(_:)), "]"))
+        menu.addItem(.separator())
+        menu.addItem(item("Actual Size", #selector(TextSizeActions.resetTextSize(_:)), "0"))
+        menu.addItem(item("Bigger", #selector(TextSizeActions.makeTextBigger(_:)), "+"))
+        // ⌘= (the same key without Shift) also makes the text bigger, as in Safari and TextEdit.
+        let biggerUnshifted = item("Bigger", #selector(TextSizeActions.makeTextBigger(_:)), "=")
+        biggerUnshifted.isHidden = true
+        biggerUnshifted.allowsKeyEquivalentWhenHidden = true
+        menu.addItem(biggerUnshifted)
+        menu.addItem(item("Smaller", #selector(TextSizeActions.makeTextSmaller(_:)), "-"))
         return menu
     }
 

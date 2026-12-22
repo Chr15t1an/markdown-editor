@@ -25,6 +25,21 @@ enum DefaultFolder {
 final class WindowRegistry {
     private(set) var controllers: [MainWindowController] = []   // creation order
     private weak var lastActive: MainWindowController?
+    /// View › Bigger / Smaller / Actual Size, shared by every window; stored in `defaults`.
+    private(set) var textScale: Double
+    let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        textScale = TextScale.stored(defaults)
+    }
+
+    /// Sets the text size of every window and remembers it.
+    func setTextScale(_ scale: Double) {
+        textScale = scale
+        TextScale.store(scale, defaults)
+        for c in controllers { c.setTextScale(scale) }
+    }
     /// Shows a new window; replaced in tests (no on-screen windows in the headless runner).
     var show: @MainActor (MainWindowController) -> Void = { $0.showWindow(nil) }
     /// Brings a window forward; replaced in tests.
@@ -50,6 +65,7 @@ final class WindowRegistry {
         if !c.autosavesFrame, let from, let w = c.window {
             w.cascadeTopLeft(from: NSPoint(x: from.frame.minX, y: from.frame.maxY))
         }
+        if abs(textScale - TextScale.actual) > 0.001 { c.setTextScale(textScale) }
         add(c)
         return c
     }

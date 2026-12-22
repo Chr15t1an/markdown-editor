@@ -8,8 +8,15 @@ import MarkdownCore
     func toggleAutomaticUpdateChecks(_ sender: Any?)
 }
 
+/// View › Actual Size / Bigger / Smaller: the document text size, app-wide.
+@MainActor @objc protocol TextSizeActions {
+    func makeTextBigger(_ sender: Any?)
+    func makeTextSmaller(_ sender: Any?)
+    func resetTextSize(_ sender: Any?)
+}
+
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, EditorMenuActions, WindowFileActions, NSMenuItemValidation {
+final class AppDelegate: NSObject, NSApplicationDelegate, EditorMenuActions, WindowFileActions, TextSizeActions, NSMenuItemValidation {
     let windows = WindowRegistry()
     private var updateChecker: UpdateChecker?
     /// URLs delivered by Launch Services before the window exists.
@@ -119,8 +126,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, EditorMenuActions, Win
         Task { @MainActor in await checker.answerAutomaticQuestion(enabled) }
     }
 
-    /// Only the automatic-check item needs state; every other delegate action stays enabled.
+    /// View › Bigger (⌘+ and ⌘=).
+    @objc func makeTextBigger(_ sender: Any?) { windows.setTextScale(TextScale.bigger(windows.textScale)) }
+    /// View › Smaller (⌘−).
+    @objc func makeTextSmaller(_ sender: Any?) { windows.setTextScale(TextScale.smaller(windows.textScale)) }
+    /// View › Actual Size (⌘0).
+    @objc func resetTextSize(_ sender: Any?) { windows.setTextScale(TextScale.actual) }
+
+    /// The automatic-check item needs state and the text-size items stop at their limits; every
+    /// other delegate action stays enabled.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(makeTextBigger(_:)): return TextScale.canGrow(windows.textScale)
+        case #selector(makeTextSmaller(_:)): return TextScale.canShrink(windows.textScale)
+        case #selector(resetTextSize(_:)): return abs(windows.textScale - TextScale.actual) > 0.001
+        default: break
+        }
         if menuItem.action == #selector(toggleAutomaticUpdateChecks(_:)) {
             menuItem.state = updateChecker?.automaticChecksEnabled == true ? .on : .off
             return updateChecker != nil

@@ -280,6 +280,19 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         return NSRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h)
     }
 
+    /// View › Bigger / Smaller / Actual Size: redraws the open note in `theme`, keeping the
+    /// selection and the caret's place on screen.
+    func apply(theme newTheme: Theme) {
+        styler.theme = newTheme
+        guard isViewLoaded else { return }
+        textView.font = newTheme.bodyFont
+        textView.defaultParagraphStyle = newTheme.paragraphStyle()
+        updateInsets()
+        restyleAll()
+        resetTypingAttributes()
+        textView.scrollRangeToVisible(textView.selectedRange())
+    }
+
     /// Restyles the whole document, keeping the selection (image loads, column width changes).
     func restyleAll() {
         guard textStorage.length == document.length, !textView.hasMarkedText() else { return }

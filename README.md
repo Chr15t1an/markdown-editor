@@ -104,7 +104,8 @@ update checks (or tick Markdown Editor › Check for Updates Automatically), the
 site (markdown.chri5tian.com) once a day for the latest version number — like any web request, the site sees your IP address;
 nothing else is sent. No tracking.
 
-Editing: ⌘B bold, ⌘I italic, ⌘⇧` code, ⌘⇧X strikethrough, ⌘K link, ⌘1–⌘6 heading, ⌘0 paragraph.
+Editing: ⌘B bold, ⌘I italic, ⌘⇧` code, ⌘⇧X strikethrough, ⌘K link, ⌘1–⌘6 heading, ⌥⌘0 paragraph.
+Text size: ⌘+ bigger, ⌘− smaller, ⌘0 actual size (View menu); one size for every window, kept between launches.
 Return continues a list, task list or quote (Return on an empty item ends it); Tab / ⇧Tab indent
 list items. Click a task box (`- [ ]`) to tick it, or press ⇧⌘U on its line. ⌘-click a link to open it.
 

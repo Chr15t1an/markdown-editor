@@ -524,6 +524,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Document
         updateNavigationControl()
     }
 
+    /// The document text at `scale` × the theme's sizes (View › Bigger / Smaller / Actual Size).
+    func setTextScale(_ scale: Double) {
+        editor.apply(theme: theme.scaled(by: CGFloat(scale)))
+    }
+
     @objc func goBack(_ sender: Any?) { navigate(-1) }
     @objc func goForward(_ sender: Any?) { navigate(1) }
 

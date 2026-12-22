@@ -243,6 +243,13 @@ mono at ×1.2 for blocks; inline code scales to 13.5⁄15 of whatever run it sit
 proportional inside a heading. Bold, italic and strikethrough are symbolic traits on the current
 font, never a different face. Table header cells are bold.
 
+The reader can change that scale: View › Bigger (⌘+, also ⌘=), Smaller (⌘−) and Actual Size
+(⌘0) step through Safari's zoom steps, 50 %–300 %, in every window at once, kept between launches.
+`Theme.scaled(by:)` multiplies the document type and everything measured against it (heading
+spacing, indents, table gutters, task box) and the 760pt column with it, so a line holds the same
+words at any size. Chrome, the sidebar, image heights and the empty state never scale. Format ›
+Paragraph moved to ⌥⌘0 to give ⌘0 to Actual Size, the Mac convention.
+
 Line length is governed by the 760pt readable column (see Layout): at 15pt SF that is roughly
 85–95 characters at the widest, which is above the ~75 comfortable ceiling and is the known
 cost of a one-column editor that also has to show wide tables; a table wider than the column

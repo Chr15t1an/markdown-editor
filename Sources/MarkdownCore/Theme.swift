@@ -131,4 +131,26 @@ public struct Theme: @unchecked Sendable {
     public var bodyAttributes: [NSAttributedString.Key: Any] {
         [.font: bodyFont, .foregroundColor: textColor, .paragraphStyle: paragraphStyle()]
     }
+
+    /// The theme at a text scale (View › Bigger / Smaller): document type, the spacing measured
+    /// against it and the reading column grow together, so a line holds the same words. Window
+    /// chrome, the sidebar, image heights and the empty state keep their sizes.
+    public func scaled(by factor: CGFloat) -> Theme {
+        guard abs(factor - 1) > 0.001 else { return self }
+        var t = self
+        t.bodySize = bodySize * factor
+        t.headingSizes = headingSizes.map { $0 * factor }
+        t.headingSpacingBefore = headingSpacingBefore.map { $0 * factor }
+        t.codeSize = codeSize * factor
+        t.listIndentPerLevel = listIndentPerLevel * factor
+        t.quoteIndent = quoteIndent * factor
+        t.codeBlockIndent = codeBlockIndent * factor
+        t.tableGutter = tableGutter * factor
+        t.tableDelimiterStripHeight = tableDelimiterStripHeight * factor
+        t.tableWrappedRowPadding = tableWrappedRowPadding * factor
+        t.tableMinColumnWidth = tableMinColumnWidth * factor
+        t.taskBoxSize = taskBoxSize * factor
+        t.readableWidth = readableWidth * factor
+        return t
+    }
 }
