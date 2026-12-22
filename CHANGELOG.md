@@ -8,7 +8,7 @@ uses the section verbatim as the GitHub Release notes, and the release-note post
 Heading format: `## X.Y.Z — YYYY-MM-DD` (the version must match `scripts/check-version.sh`).
 `## Unreleased` collects changes until the next release, when it is renamed to `## X.Y.Z — YYYY-MM-DD`.
 
-## Unreleased
+## 0.10.0 — 2026-12-23
 
 Text size: ⌘+ makes the document text bigger, ⌘− smaller, ⌘0 back to actual size.
 
