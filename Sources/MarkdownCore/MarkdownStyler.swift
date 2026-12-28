@@ -265,23 +265,33 @@ public struct MarkdownStyler: @unchecked Sendable {
         if let table = block.table {
             for cell in table.header.cells { addTrait(.bold, cell, storage) }
         }
-        for inline in inlines { styleInline(inline, in: storage) }
+        let image = imageAlone(in: block, inlines: inlines, storage)
+        let spacing = image.flatMap { imageSpacing($0.info) }
+        // A drawn path is literal text: an `_x_` in a file name is not emphasis.
+        if spacing == nil || image?.isPath == false {
+            for inline in inlines { styleInline(inline, in: storage) }
+        }
         if case .table(let alignments) = block.kind, let table = block.table {
             styleTable(block, table, alignments, in: storage)
         }
 
         // An image alone on its line is drawn below the line with its source hidden.
-        if case .paragraph = block.kind, inlines.count == 1, case .image(let source, let alt) = inlines[0].kind,
-           NSEqualRanges(inlines[0].range, block.contentRange) {
-            let info = ImageInfo(source: source, alt: alt, lineRange: block.range)
-            if let spacing = imageSpacing(info) {
-                storage.addAttribute(.mdImage, value: info, range: r)
-                marker(inlines[0].range, .span, inlines[0].range, storage)
-                let p = theme.paragraphStyle().mutableCopy() as! NSMutableParagraphStyle
-                p.paragraphSpacing = spacing
-                storage.addAttribute(.paragraphStyle, value: p, range: r)
-            }
+        if let image, let spacing {
+            storage.addAttribute(.mdImage, value: image.info, range: r)
+            marker(block.contentRange, .span, block.contentRange, storage)
+            let p = theme.paragraphStyle().mutableCopy() as! NSMutableParagraphStyle
+            p.paragraphSpacing = spacing
+            storage.addAttribute(.paragraphStyle, value: p, range: r)
         }
+    }
+
+    private func imageAlone(in block: Block, inlines: [Inline], _ storage: NSTextStorage) -> (info: ImageInfo, isPath: Bool)? {
+        guard case .paragraph = block.kind else { return nil }
+        if inlines.count == 1, case .image(let source, let alt) = inlines[0].kind, NSEqualRanges(inlines[0].range, block.contentRange) {
+            return (ImageInfo(source: source, alt: alt, lineRange: block.range), false)
+        }
+        let line = (storage.string as NSString).substring(with: block.contentRange)
+        return ImageFile.barePathSource(line).map { (ImageInfo(source: $0, alt: "", lineRange: block.range), true) }
     }
 
     // MARK: Tables
