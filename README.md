@@ -11,6 +11,7 @@ Typora is the right shape for editing markdown — one pane, WYSIWYG, open any f
 - Drag a folder onto the window or the Dock icon and it opens to that folder, with a sidebar file tree.
 - Several windows side by side (File › New Window, ⇧⌘N), and a default notes folder that new
   windows and plain launches open.
+- An image on its own line shows in the note: `![alt](path)`, or just the file's full path, which is what dropping an image onto the text inserts.
 - Images in the folder (PNG, JPEG, GIF, HEIC/HEIF, WebP, TIFF, BMP, AVIF) are listed in the sidebar beside the notes and open read-only, fitted to the window, with pinch to zoom. Finder's Open With lists the app for those formats without replacing Preview.
 
 Anything beyond that (themes, export, plugins, editing images) is out of scope until it's actually missed.

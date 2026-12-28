@@ -428,9 +428,13 @@ header rule and row hairlines. Only when the columns cannot each get 36pt does t
 as source with pipes in `text-tertiary` — the "doesn't fit" state, also a visible layout
 change, not just a colour.
 
-**Image** — an image-only paragraph draws the file below its line, scaled to the column (max
-480pt high), source hidden; a missing or remote image shows the source text in
-`text-secondary` and reserves nothing. Images never load over the network.
+**Image** — a paragraph that is only an image, written `![alt](path)` or as the file's bare path
+(`/…`, `~/…` or `file:///…`, ending in an image extension), draws the file below its line,
+scaled to the column (max 480pt high), source hidden. With the caret on the line the source
+shows, and the image sits below its last wrapped line. A missing or remote image reserves
+nothing and shows its source: `![…]` alt text in `text-secondary`, a bare path as ordinary text.
+A bare file name (`pic.png`) stays text, so a list of file names is not a gallery. Images never
+load over the network.
 
 **Image viewer (`ImageViewer` in `EditorViewController`)** — an image file, read-only, in place of
 the text. Default: the image centred on `background`, fitted to the pane and never above 100 % (one
