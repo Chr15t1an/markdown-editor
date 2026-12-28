@@ -85,6 +85,12 @@ final class MarkerHidingLayoutDelegate: NSObject, NSLayoutManagerDelegate {
                        in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
         guard let storage = layoutManager.textStorage else { return false }
         let chars = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+        if chars.length > 0, NSMaxRange(chars) == storage.length, storage.trailingImageSpace > 0 {
+            // Only the fragment grows, not its used rect, which sets the caret's height.
+            // Without it, redrawing a strip that holds only the image finds no line there to draw.
+            lineFragmentRect.pointee.size.height += storage.trailingImageSpace
+            return true
+        }
         guard chars.length > 0, chars.location < storage.length,
               let reveal = storage.attribute(.mdMarker, at: chars.location, effectiveRange: nil) as? MarkerReveal,
               reveal.scope == .line else { return false }

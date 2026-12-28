@@ -37,6 +37,20 @@ final class MarkdownTextView: NSTextView, MarkdownFormatActions {
 
     private var hasMarkedTextNow: Bool { hasMarkedText() }
 
+    /// Makes room for an image on a last line with no newline (`trailingImageSpace`). TextKit's
+    /// `desiredSize` counts the grown last fragment in some layout passes and not in others, so the
+    /// height is measured from that line instead of added to.
+    override func setConstrainedFrameSize(_ desiredSize: NSSize) {
+        var size = desiredSize
+        if let space = textStorage?.trailingImageSpace, space > 0, let lm = layoutManager, lm.numberOfGlyphs > 0 {
+            let used = lm.lineFragmentUsedRect(forGlyphAt: lm.numberOfGlyphs - 1, effectiveRange: nil,
+                                               withoutAdditionalLayout: true)
+            // Not laid out yet: an estimate, until the layout that follows asks again.
+            size.height = used.height > 0 ? used.maxY + space + 2 * textContainerInset.height : size.height + space
+        }
+        super.setConstrainedFrameSize(size)
+    }
+
     // MARK: Keys
 
     override func insertNewline(_ sender: Any?) {

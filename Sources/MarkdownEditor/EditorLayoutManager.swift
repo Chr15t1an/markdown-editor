@@ -54,14 +54,14 @@ final class EditorLayoutManager: NSLayoutManager {
         storage.enumerateAttribute(.mdImage, in: chars) { value, range, _ in
             // Drawn whether or not the caret has revealed the source: the space stays reserved.
             guard let info = value as? ImageInfo else { return }
-            let glyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-            guard glyphs.length > 0 else { return }
-            let line = lineFragmentUsedRect(forGlyphAt: glyphs.location, effectiveRange: nil)
-            let frag = lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
-            let x = origin.x + container.lineFragmentPadding
+            // Below the last fragment of the whole line: a revealed source can wrap, and `range` is
+            // only the part of the line being redrawn.
+            let line = (storage.string as NSString).lineRange(for: NSRange(location: range.location, length: 0))
+            let used = lineFragmentUsedRect(forGlyphAt: glyphIndexForCharacter(at: NSMaxRange(line) - 1), effectiveRange: nil)
+            let style = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
             let offset = theme.imageGap / 2   // the image sits half the reserved gap below its line
-            let below = NSRect(x: x, y: origin.y + line.maxY + offset, width: width, height: frag.maxY - line.maxY - offset)
-            drawImage?(info, below)
+            drawImage?(info, NSRect(x: origin.x + container.lineFragmentPadding, y: origin.y + used.maxY + offset,
+                                    width: width, height: (style?.paragraphSpacing ?? 0) - offset))
         }
         var boxesDrawn = Set<Int>()
         storage.enumerateAttribute(.mdTaskBox, in: chars) { value, range, _ in
@@ -189,5 +189,22 @@ final class EditorLayoutManager: NSLayoutManager {
         enumerateLineFragments(forGlyphRange: glyphs) { frag, _, _, _, _ in rect = rect.union(frag) }
         if rect.isNull { return .zero }
         return NSRect(x: origin.x + container.lineFragmentPadding, y: origin.y + rect.minY, width: width, height: rect.height)
+    }
+}
+
+extension NSTextStorage {
+    /// The space an image on the last line needs below it when no newline ends that line, else 0.
+    /// TextKit lays out paragraph spacing only between paragraphs, so the marker-hiding delegate
+    /// adds this to the last line fragment, and the text view makes room for it. Looks at the whole
+    /// line: text being composed at its end (IME, dead keys) is not styled until it is committed.
+    var trailingImageSpace: CGFloat {
+        let line = (string as NSString).lineRange(for: NSRange(location: length, length: 0))
+        var space: CGFloat = 0
+        enumerateAttribute(.mdImage, in: line) { value, range, stop in
+            guard value != nil else { return }
+            space = (attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle)?.paragraphSpacing ?? 0
+            stop.pointee = true
+        }
+        return space
     }
 }
