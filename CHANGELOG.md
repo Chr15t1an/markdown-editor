@@ -8,11 +8,11 @@ uses the section verbatim as the GitHub Release notes, and the release-note post
 Heading format: `## X.Y.Z — YYYY-MM-DD` (the version must match `scripts/check-version.sh`).
 `## Unreleased` collects changes until the next release, when it is renamed to `## X.Y.Z — YYYY-MM-DD`.
 
-## Unreleased
+## 0.11.0 — 2026-12-29
 
 A line that is only an image file's path now shows the image.
 
-- Drop an image onto the text, or paste its full path (`/…`, `~/…` or `file:///…`) on a line of its own, and the picture is drawn there. Put the caret on the line to see and edit the path. The note's text does not change.
+- Drop an image file onto the text, or paste its full path (`/…`, `~/…` or `file:///…`) on a line of its own, and the picture is drawn there. Put the caret on the line to see and edit the path. The note's text does not change.
 - An image on the last line of a note is no longer cut off, and an image no longer covers its own source when that source wraps.
 
 ## 0.10.0 — 2026-12-23
