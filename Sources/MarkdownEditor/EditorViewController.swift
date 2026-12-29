@@ -215,7 +215,13 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     // MARK: Images
 
-    private var hasImages: Bool { textStorage.length > 0 && textStorage.string.contains("![") }
+    private var hasImages: Bool {
+        var found = false
+        textStorage.enumerateAttribute(.mdImage, in: NSRange(location: 0, length: textStorage.length)) { value, _, stop in
+            if value != nil { found = true; stop.pointee = true }
+        }
+        return found
+    }
     private var hasTables: Bool {
         document.blocks.contains { if case .table = $0.kind { return true } else { return false } }
     }

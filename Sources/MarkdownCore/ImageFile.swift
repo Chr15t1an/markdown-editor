@@ -16,6 +16,20 @@ public enum ImageFile {
         extensions.contains(url.pathExtension.lowercased())
     }
 
+    /// The image a line names when the line is nothing but its path, as an image source
+    /// (a `file://` URL), or nil. Counts `/…`, `~/…` and `file:///…` ending in one of `extensions`;
+    /// not a bare name (`pic.png`), or a plain list of file names would turn into pictures. A plain
+    /// path is taken literally; only a URL is percent-decoded. Never touches the disk.
+    public static func barePathSource(_ line: String) -> String? {
+        let path = line.trimmingCharacters(in: .whitespaces)
+        if path.hasPrefix("file:///") {
+            return URL(string: path).flatMap { isImage($0) ? $0.absoluteString : nil }
+        }
+        guard path.hasPrefix("/") || path.hasPrefix("~/"), !path.hasPrefix("//") else { return nil }
+        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: false)
+        return isImage(url) ? url.absoluteString : nil
+    }
+
     /// Header facts, read without decoding pixels. Width and height are as displayed (EXIF
     /// orientation applied).
     public struct Info: Equatable, Sendable {
