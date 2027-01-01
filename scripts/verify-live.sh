@@ -36,7 +36,8 @@ echo "Checking $BASE_URL for v$V (SHA-256 ${EXPECTED_SHA256:0:12}…)"
 
 for path in / "/$ZIP" "/$ZIP.sha256" /Markdown-Editor.zip /install.sh /style.css \
             /favicon.svg /favicon-32.png /apple-touch-icon.png /app-icon-512.png \
-            /screenshot.png /screenshot-dark.png; do
+            /screenshot.png /screenshot-dark.png \
+            /typora-alternative/ /robots.txt /sitemap.xml; do
   code="$(status "$path")"
   [[ "$code" == 200 ]]; check "200 $path" $? "got $code"
 done
@@ -52,6 +53,12 @@ done
 page="$("$CURL" -s "$BASE_URL/")"
 grep -q "v$V" <<<"$page"; check "page shows v$V" $?
 grep -q "$EXPECTED_SHA256" <<<"$page"; check "page shows the SHA-256" $?
+
+compare="$("$CURL" -s "$BASE_URL/typora-alternative/")"
+grep -q "v$V" <<<"$compare"; check "/typora-alternative/ shows v$V" $?
+grep -q 'install.sh | bash' <<<"$compare"; check "/typora-alternative/ has the one-line install" $?
+grep -q 'href="/typora-alternative/"' <<<"$page"; check "home page links to /typora-alternative/" $?
+grep -q "^Sitemap: $BASE_URL/sitemap.xml" <<<"$("$CURL" -s "$BASE_URL/robots.txt")"; check "robots.txt names the sitemap" $?
 
 sh_headers="$("$CURL" -sI "$BASE_URL/install.sh")"
 grep -qi '^content-type: text/plain' <<<"$sh_headers"; check "install.sh is text/plain" $?

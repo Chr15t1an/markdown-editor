@@ -88,6 +88,7 @@ b, strong { font-weight: 600; }
   box-shadow: 0 0 0 1px var(--divider);
 }
 .app-name { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+a.identity { width: fit-content; color: inherit; text-decoration: none; }   /* sub-pages: back to the home page */
 h1 { margin: 0 0 12px; font-size: 28px; }
 .lede { margin: 0 0 32px; font-size: 17px; line-height: 1.5; max-width: 38em; }
 
@@ -169,6 +170,31 @@ section > h2 { font-size: 24px; margin: 0 0 12px; }
   font-size: 13.5px;
 }
 .verify pre { margin-bottom: 0; }
+
+/* ---------- comparison pages (typora-alternative): prose sections and the app's table */
+.prose, .compare {
+  border-top: 1px solid var(--divider);
+  padding-top: 32px;
+  margin-bottom: 40px;
+}
+.prose p, .compare p { margin: 0 0 12px; }
+.prose ul, .compare ul { margin: 0 0 12px; padding-left: 20px; }
+.prose li, .compare li { margin-bottom: 8px; padding-left: 4px; }
+.prose li::marker, .compare li::marker { color: var(--muted); }
+.compare h3 { margin: 24px 0 8px; font-size: 17px; }
+.sources { font-size: 13px; }
+
+/* The app's table: aligned columns, a rule under the header, hairlines between rows, no fills.
+   It scrolls sideways inside its own box when the window is narrower than the columns. */
+.table-scroll { overflow-x: auto; margin: 0 0 12px; }
+.compare table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+.compare th, .compare td { padding: 8px 12px 8px 0; text-align: left; vertical-align: top; }
+.compare th:last-child, .compare td:last-child { padding-right: 0; }
+.compare thead th { border-bottom: 1px solid var(--divider-strong); white-space: nowrap; }
+.compare tbody th { width: 17%; font-weight: 600; }
+.compare tbody td { width: 20.75%; }
+.compare tbody tr + tr > * { border-top: 1px solid var(--divider); }
+.table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 /* ---------- footer */
 footer {
