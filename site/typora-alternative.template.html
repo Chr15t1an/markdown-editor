@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A free Typora alternative for Mac — Markdown Editor</title>
+<meta name="description" content="Markdown Editor is a free, MIT-licensed, native Mac editor that renders Markdown as you type, like Typora. An honest comparison with Typora, MarkText and MacDown, including what it does not do.">
+<link rel="canonical" href="https://markdown.chri5tian.com/typora-alternative/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://markdown.chri5tian.com/typora-alternative/">
+<meta property="og:title" content="A free Typora alternative for Mac — Markdown Editor">
+<meta property="og:description" content="Free, MIT-licensed and native. Renders Markdown as you type, like Typora. Compared with Typora, MarkText and MacDown, limits included.">
+<meta property="og:image" content="https://markdown.chri5tian.com/screenshot.png">
+<meta property="og:image:width" content="2200">
+<meta property="og:image:height" content="1500">
+<meta property="og:image:alt" content="Markdown Editor with a folder of notes in the sidebar and Welcome.md rendered inline: headings, lists, a table, a block quote and a code block">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <a class="identity" href="/">
+      <img class="app-icon" src="/app-icon-512.png" width="80" height="80" alt="">
+      <span class="app-name">Markdown Editor</span>
+    </a>
+    <h1>A free Typora alternative for Mac</h1>
+    <p class="lede">Markdown Editor is a free, native Mac Markdown editor that renders as you type, like Typora.
+      Drop any folder on it and write. It does less than Typora, and this page says where.</p>
+    <section class="install" aria-labelledby="install">
+      <h2 id="install">Install with Terminal</h2>
+      <p>Paste this into Terminal. It downloads v{{VERSION}}, checks the zip’s SHA-256, installs
+        <b>Markdown Editor</b> to Applications and opens it. No Open Anyway step.</p>
+      <div class="oneliner">
+        <pre><code id="oneliner">curl -fsSL https://markdown.chri5tian.com/install.sh | bash</code></pre>
+        <button type="button" class="copy" data-copy="oneliner" hidden>Copy</button>
+      </div>
+      <p class="meta">Want to read it first? <code>curl -fsSL https://markdown.chri5tian.com/install.sh | less</code></p>
+    </section>
+    <p class="download">
+      <a class="button button-secondary" href="/{{ZIP}}" download>Download the zip</a>
+      <span class="meta">v{{VERSION}} · {{SIZE_MB}} MB · macOS 15 or later · Apple Silicon</span>
+    </p>
+  </header>
+
+  <section class="prose" aria-labelledby="same">
+    <h2 id="same">What is the same</h2>
+    <p>What it shares with Typora is the way you edit. There is one pane and no preview toggle:
+      headings, bold, links, lists, code and tables render in place while you type. Drag any folder onto
+      the window or the Dock icon and it opens as a file tree. Your notes stay plain <code>.md</code>
+      files where they are. No account, no vault.</p>
+    <p>It is free and open source under the MIT license, and it is a native Mac app written in Swift
+      and AppKit, not Electron.</p>
+  </section>
+
+  <section class="prose" aria-labelledby="not">
+    <h2 id="not">What Markdown Editor does not do</h2>
+    <ul>
+      <li><b>Apple Silicon and macOS 15 or later only.</b> No Intel Macs, no Windows, no Linux.</li>
+      <li><b>Not notarized.</b> The app is signed ad-hoc, not with an Apple Developer ID, so macOS blocks
+        the first launch of a downloaded copy and you click <b>Open Anyway</b> once. The one-line
+        install above does not need that step. <a href="/#first-launch">The steps are on the home page.</a></li>
+      <li><b>No themes, no export, no plugins.</b></li>
+    </ul>
+  </section>
+
+  <section class="compare" aria-labelledby="compare">
+    <h2 id="compare">Markdown Editor, Typora, MarkText and MacDown</h2>
+    <p>Every cell about another app comes from that project’s own site or repository, read on
+      <time datetime="2027-01-01">1 January 2027</time>. The sources are listed under the table.
+      “Not checked” means its own pages did not say, so this page does not guess.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Markdown Editor</th>
+            <th scope="col">Typora</th>
+            <th scope="col">MarkText</th>
+            <th scope="col">MacDown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Price</th>
+            <td>Free</td>
+            <td>$14.99 before tax, paid once, after a 15-day free trial. One license covers 3 devices.</td>
+            <td>Free</td>
+            <td>Free</td>
+          </tr>
+          <tr>
+            <th scope="row">License</th>
+            <td>MIT, open source</td>
+            <td>Proprietary, under Typora’s license agreement</td>
+            <td>MIT, open source</td>
+            <td>MIT, open source</td>
+          </tr>
+          <tr>
+            <th scope="row">Built with</th>
+            <td>Native: Swift and AppKit</td>
+            <td>Not checked for the Mac app. Typora’s acknowledgements list Electron without saying which platforms use it.</td>
+            <td>Electron</td>
+            <td>Native: Objective-C</td>
+          </tr>
+          <tr>
+            <th scope="row">Renders as you type, in one pane</th>
+            <td>Yes</td>
+            <td>Yes</td>
+            <td>Yes</td>
+            <td>No. It shows a live preview of the rendered HTML.</td>
+          </tr>
+          <tr>
+            <th scope="row">Opens a folder as a file tree</th>
+            <td>Yes</td>
+            <td>Yes</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+          </tr>
+          <tr>
+            <th scope="row">Platforms</th>
+            <td>macOS 15 or later, Apple Silicon only</td>
+            <td>macOS 11 or later (native on Apple Silicon), Windows, Linux</td>
+            <td>macOS 13 or later (Apple Silicon or Intel), Windows, Linux</td>
+            <td>macOS only. Minimum version not checked.</td>
+          </tr>
+          <tr>
+            <th scope="row">Notarized by Apple</th>
+            <td>No. A downloaded copy needs Open Anyway once; the one-line install does not.</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+            <td>No. Its FAQ says the author has no Apple developer certificate and shows the same Open Anyway step.</td>
+          </tr>
+          <tr>
+            <th scope="row">Themes</th>
+            <td>No</td>
+            <td>Yes: a theme gallery, and custom themes in CSS</td>
+            <td>Yes</td>
+            <td>Yes: editor themes and CSS files</td>
+          </tr>
+          <tr>
+            <th scope="row">Export</th>
+            <td>No</td>
+            <td>Yes: PDF, and docx, OpenOffice, LaTeX, MediaWiki, Epub and more</td>
+            <td>Yes: HTML and PDF</td>
+            <td>Not checked</td>
+          </tr>
+          <tr>
+            <th scope="row">Plugins</th>
+            <td>No</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+          </tr>
+          <tr>
+            <th scope="row">Latest release</th>
+            <td>{{VERSION}}. <a href="https://github.com/Chr15t1an/markdown-editor/blob/main/CHANGELOG.md">Dates are in the changelog.</a></td>
+            <td>Not checked</td>
+            <td>0.24.0, 1 December 2026</td>
+            <td>0.7.3, 3 January 2020</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="sources">Sources</h3>
+    <ul class="sources">
+      <li><b>Markdown Editor:</b> its <a href="https://github.com/Chr15t1an/markdown-editor#readme">README</a>,
+        <a href="https://github.com/Chr15t1an/markdown-editor/blob/main/CHANGELOG.md">changelog</a> and
+        <a href="https://github.com/Chr15t1an/markdown-editor/blob/main/LICENSE">license</a>.</li>
+      <li><b>Typora:</b> price, trial and devices from <a href="https://store.typora.io/">store.typora.io</a>;
+        the license from its <a href="https://support.typora.io/License-Agreement/">license agreement</a>;
+        live preview, the file tree panel, custom themes and export formats from <a href="https://typora.io/">typora.io</a>;
+        the theme gallery at <a href="https://theme.typora.io/">theme.typora.io</a>;
+        platforms from <a href="https://support.typora.io/System-Requirements/">System Requirements</a> and
+        <a href="https://support.typora.io/Typora-on-macOS/">Typora on macOS</a>;
+        Electron from its <a href="https://support.typora.io/Acknowledgement/">acknowledgements</a>.</li>
+      <li><b>MarkText:</b> price, license, WYSIWYG preview, themes, export and platforms from its
+        <a href="https://github.com/marktext/marktext#readme">README</a>;
+        Electron from its <a href="https://github.com/marktext/marktext/blob/develop/package.json">package.json</a>;
+        the release from its <a href="https://github.com/marktext/marktext/releases/latest">releases page</a>.</li>
+      <li><b>MacDown:</b> price, license and live preview from <a href="https://macdown.uranusjr.com/">macdown.uranusjr.com</a>
+        and its <a href="https://macdown.uranusjr.com/features/">features page</a>;
+        the developer certificate and macOS-only answers from its <a href="https://macdown.uranusjr.com/faq/">FAQ</a>;
+        the language, themes and release from its <a href="https://github.com/MacDownApp/macdown">repository</a>.</li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="typora-better">
+    <h2 id="typora-better">When Typora is the better choice</h2>
+    <ul>
+      <li>You use Windows or Linux, or a Mac on macOS 11 to 14.</li>
+      <li>You need to export: PDF, Word and the other formats in the table.</li>
+      <li>You want themes, or your own CSS.</li>
+      <li>$14.99 once is fine with you. Typora has a 15-day free trial, so you can check before paying.</li>
+    </ul>
+    <p>If you want free and open source with themes and HTML or PDF export, on Windows, Linux or an
+      Intel Mac, look at <a href="https://github.com/marktext/marktext">MarkText</a>.</p>
+  </section>
+
+  <section class="prose" aria-labelledby="this-better">
+    <h2 id="this-better">When Markdown Editor fits</h2>
+    <ul>
+      <li>You have an Apple Silicon Mac on macOS 15 or later.</li>
+      <li>You want Typora’s one-pane editing and a folder tree, and nothing else.</li>
+      <li>You want a free, MIT-licensed, native app with no account and no tracking. With update checks
+        on, the app asks this site for one version number a day.</li>
+      <li>You are fine pasting one line into Terminal, or clicking Open Anyway once.</li>
+    </ul>
+    <p><a href="#install">Install it with the one line above</a>, or go to the
+      <a href="/">Markdown Editor home page</a> for the screenshot, the first-launch steps and the
+      download’s SHA-256.</p>
+    <p class="meta">Written by the app’s maker, so read it as one side’s account. Drafted with AI
+      assistance and checked against the app’s source and the pages linked above.
+      Facts checked <time datetime="2027-01-01">1 January 2027</time>.</p>
+  </section>
+</main>
+<footer>
+  <a href="/">Markdown Editor home</a>
+  <a href="https://github.com/Chr15t1an/markdown-editor">Source on GitHub</a>
+  <a href="https://github.com/Chr15t1an/markdown-editor/blob/main/LICENSE">MIT License</a>
+  <a href="https://chri5tian.com">chri5tian.com</a>
+</footer>
+<script>
+  // Copy buttons stay hidden without JavaScript; the command is still selectable text.
+  document.querySelectorAll("button.copy").forEach(function (button) {
+    var source = document.getElementById(button.dataset.copy);
+    button.hidden = false;
+    var show = function (label) {
+      button.textContent = label;
+      button.classList.add("copied");
+      setTimeout(function () { button.textContent = "Copy"; button.classList.remove("copied"); }, 2000);
+    };
+    // No clipboard API (or permission denied): select the text and try the older copy command.
+    var fallback = function () {
+      var range = document.createRange();
+      range.selectNodeContents(source);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      show(ok ? "Copied" : "Press ⌘C");
+    };
+    button.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(source.textContent).then(function () { show("Copied"); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+</script>
+</body>
+</html>

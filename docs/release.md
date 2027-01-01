@@ -122,11 +122,18 @@ It prints the version, the zip path and its SHA-256, and leaves:
 
 - `build/dist/Markdown-Editor-<version>.zip` and `.zip.sha256`, plus `build/dist/Markdown-Editor.zip`
   (the same bytes, at the stable "latest" URL);
-- `build/site/`, the whole deployable site: 14 files (`_headers`, `index.html`, `install.sh`, `version.json`,
+- `build/site/`, the whole deployable site: 17 files (`_headers`, `index.html`,
+  `typora-alternative/index.html`, `install.sh`, `version.json`, `robots.txt`, `sitemap.xml`,
   `style.css`, `screenshot.png`, `screenshot-dark.png`, `app-icon-512.png`, `favicon.svg`,
-  `favicon-32.png`, `apple-touch-icon.png`, both zips and the `.sha256`). `index.html`, `install.sh` and
-  `version.json` (the app's update feed, read by Check for Updates) are rendered from
-  `site/index.template.html`, `site/install.template.sh` and `site/version.template.json`.
+  `favicon-32.png`, `apple-touch-icon.png`, both zips and the `.sha256`). `index.html`,
+  `typora-alternative/index.html`, `install.sh` and `version.json` (the app's update feed, read by
+  Check for Updates) are rendered from `site/index.template.html`,
+  `site/typora-alternative.template.html`, `site/install.template.sh` and
+  `site/version.template.json`.
+- **Comparison page** (`/typora-alternative/`): every cell about another app was read from that
+  project's own site on the "Facts checked" date printed on the page. Change that date, and the
+  page's `<lastmod>` in `site/sitemap.xml`, only when a fact on the page changes; never bump them
+  for freshness. A cell nobody verified says "Not checked".
 
 **Re-rendering a version that is already live** (for example, to ship a page or `install.sh` change
 without a new version): do not rebuild, because a rebuild can change the bytes behind the versioned
@@ -176,19 +183,19 @@ otool -l "$CHECK/ditto/Markdown Editor.app/Contents/MacOS/MarkdownEditor" | grep
 SHA="$(shasum -a 256 build/site/Markdown-Editor.zip | cut -d ' ' -f 1)"
 grep -c "$SHA" build/site/index.html                  # expect 2
 grep -c "$SHA" build/site/install.sh                  # expect 1
-grep -c '{{' build/site/index.html build/site/install.sh || true   # expect 0 and 0
+grep -c '{{' build/site/index.html build/site/typora-alternative/index.html build/site/install.sh || true   # expect 0, 0 and 0
 /bin/bash -n build/site/install.sh && echo "install.sh parses"   # macOS's bash 3.2, what users run
 python3 -m json.tool build/site/version.json           # the update feed: {"version": "$V", ...}
 
-# wrangler accepts the config and sees the files (no login needed); expect "Read 14 files"
+# wrangler accepts the config and sees the files (no login needed); expect "Read 18 files" (the 17 files plus the `typora-alternative/` folder)
 (cd site && npx wrangler deploy --dry-run)
 
 rm -rf "$CHECK"
 ```
 
 To look at the page before deploying: `python3 -m http.server 8765 --bind 127.0.0.1 --directory build/site`,
-then open http://127.0.0.1:8765 and check it in light and dark mode and at phone width, and that
-**Copy** copies the one-liner.
+then open http://127.0.0.1:8765 and http://127.0.0.1:8765/typora-alternative/ and check them in
+light and dark mode and at phone width, and that **Copy** copies the one-liner.
 
 **Run the real one-liner against that local server** before deploying. Two settings in `install.sh`
 point it at the local copy and keep it out of `/Applications`:

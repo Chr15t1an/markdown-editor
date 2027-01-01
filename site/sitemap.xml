@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- lastmod is the day a page's facts last changed (docs/release.md §3). Never bump it for freshness.
+     The home page has none: it changes with every release, and the build does not write this file. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://markdown.chri5tian.com/</loc>
+  </url>
+  <url>
+    <loc>https://markdown.chri5tian.com/typora-alternative/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+</urlset>

@@ -13,8 +13,9 @@
 #   build/dist/Markdown-Editor-<version>.zip.sha256  `shasum -a 256 -c` format
 #   build/dist/Markdown-Editor.zip                   version-free copy for the stable "latest" URL
 #   build/site/                                      the deployable site (see site/wrangler.jsonc),
-#                                                    incl. index.html, install.sh and version.json (the
-#                                                    app's update feed) rendered from site/*.template.*
+#                                                    incl. index.html, typora-alternative/index.html,
+#                                                    install.sh and version.json (the app's update
+#                                                    feed) rendered from site/*.template.*
 #
 # Builds are not bit-for-bit reproducible: the compiled binary's LC_UUID can differ between runs, so
 # two runs on the same sources can give different zip SHAs. Each release publishes the SHA-256 of the
@@ -145,14 +146,14 @@ fi
 
 # --------------------------------------------------------------- site
 # Everything in site/ except the templates and the wrangler config is copied as-is; index.html,
-# install.sh and version.json are rendered from their templates so version, size and SHA always
-# describe the zip deployed beside them.
+# typora-alternative/index.html, install.sh and version.json are rendered from their templates so
+# version, size and SHA always describe the zip deployed beside them.
 SITE_OUT="build/site"
 rm -rf "$SITE_OUT" && mkdir -p "$SITE_OUT"
 for f in site/*; do  # not dotfiles: wrangler keeps a .wrangler/ cache here
   [[ -e "$f" ]] || continue
   case "$(basename "$f")" in
-    index.template.html|install.template.sh|version.template.json|wrangler.jsonc) ;;
+    *.template.*|wrangler.jsonc) ;;
     *) cp -R "$f" "$SITE_OUT/" ;;
   esac
 done
@@ -172,6 +173,9 @@ render() {  # render <template> <output>
   fi
 }
 render site/index.template.html "$SITE_OUT/index.html"
+# A sub-page is <name>/index.html, which Workers static assets serve at /<name>/.
+mkdir -p "$SITE_OUT/typora-alternative"
+render site/typora-alternative.template.html "$SITE_OUT/typora-alternative/index.html"
 render site/install.template.sh "$SITE_OUT/install.sh"
 /bin/bash -n "$SITE_OUT/install.sh"   # macOS's bash 3.2: what `curl | bash` runs, whatever is on PATH
 # The app's update feed (UpdateChecker). plutil -lint rejects JSON; json.tool validates it.
